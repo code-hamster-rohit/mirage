@@ -1,0 +1,57 @@
+{
+ "backend": "audioseal",
+ "n_pos": 48,
+ "n_neg": 68,
+ "residual_snr_db": 30.1099910736084,
+ "attacks": {
+  "none": {
+   "auc": 1.0,
+   "tpr_at_1pct_fpr": 1.0,
+   "tpr_default_threshold": 1.0,
+   "fpr_default_threshold": 0.0,
+   "bit_accuracy": 1.0
+  },
+  "noise_20db": {
+   "auc": 1.0,
+   "tpr_at_1pct_fpr": 1.0,
+   "tpr_default_threshold": 0.0,
+   "fpr_default_threshold": 0.0,
+   "bit_accuracy": 0.8893229166666666
+  },
+  "mp3_64k": {
+   "auc": 1.0,
+   "tpr_at_1pct_fpr": 1.0,
+   "tpr_default_threshold": 1.0,
+   "fpr_default_threshold": 0.0,
+   "bit_accuracy": 0.890625
+  },
+  "resample_16k": {
+   "auc": 1.0,
+   "tpr_at_1pct_fpr": 1.0,
+   "tpr_default_threshold": 1.0,
+   "fpr_default_threshold": 0.0,
+   "bit_accuracy": 1.0
+  },
+  "lowpass_4k": {
+   "auc": 1.0,
+   "tpr_at_1pct_fpr": 1.0,
+   "tpr_default_threshold": 1.0,
+   "fpr_default_threshold": 0.0,
+   "bit_accuracy": 0.99609375
+  },
+  "gain_-6db": {
+   "auc": 1.0,
+   "tpr_at_1pct_fpr": 1.0,
+   "tpr_default_threshold": 1.0,
+   "fpr_default_threshold": 0.0,
+   "bit_accuracy": 1.0
+  },
+  "crop_middle_50pct": {
+   "auc": 0.9252450980392157,
+   "tpr_at_1pct_fpr": 0.8541666666666666,
+   "tpr_default_threshold": 0.5416666666666666,
+   "fpr_default_threshold": 0.0,
+   "bit_accuracy": 0.609375
+  }
+ }
+}

@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mirage-voice"
+version = "1.1.0"
+description = "Mirage: consent-first few-shot voice cloning with Multi-Clip Subspace Flow Steering (MSFS) over F5-TTS."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { text = "MIT (code); see README for third-party model licences" }
+authors = [{ name = "Rohit Kumar" }]
+dependencies = [
+    "torch>=2.4",
+    "torchaudio>=2.4",
+    "numpy>=1.24",
+    "soundfile>=0.12",
+    "soxr>=0.3",
+    "f5-tts==1.2.0",
+    "vocos>=0.1.0",
+    "faster-whisper>=1.0",
+    "speechbrain>=1.0",
+    "audioseal>=0.2",
+    "silero-vad>=5.1",
+    "num2words>=0.5.13",
+    "jiwer>=3.0",
+    "safetensors>=0.4",
+    "pyyaml>=6.0",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "python-multipart>=0.0.9",
+    "imageio-ffmpeg>=0.5",
+]
+
+[project.optional-dependencies]
+eval = ["matplotlib>=3.7", "scipy>=1.10", "pyarrow>=14", "scikit-learn>=1.3"]
+dev = ["pytest>=8", "httpx>=0.27", "playwright>=1.40"]
+secure = ["cryptography>=42"]
+
+[project.scripts]
+mirage = "mirage.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mirage*"]
+
+[tool.setuptools.package-data]
+mirage = ["server/static/*", "assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["gpu: needs the pretrained models and (ideally) a CUDA GPU"]

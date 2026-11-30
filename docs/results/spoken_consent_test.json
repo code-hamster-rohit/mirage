@@ -1,0 +1,36 @@
+{
+ "clone_without_watermark (spoof, expected to PASS words+voice)": {
+  "verified": true,
+  "wer": 0.0,
+  "similarity": 0.796,
+  "synthetic_watermark": false,
+  "reasons": []
+ },
+ "clone_with_mirage_watermark (expected: rejected as synthetic)": {
+  "verified": false,
+  "wer": 0.0,
+  "similarity": 0.793,
+  "synthetic_watermark": true,
+  "reasons": [
+   "the consent recording is synthetic (Mirage watermark detected)"
+  ]
+ },
+ "same_voice_wrong_words (expected: rejected)": {
+  "verified": false,
+  "wer": 0.952,
+  "similarity": 0.762,
+  "synthetic_watermark": false,
+  "reasons": [
+   "the recording does not match the consent sentence (WER 0.95)"
+  ]
+ },
+ "other_voice_right_words (expected: rejected)": {
+  "verified": false,
+  "wer": 0.0,
+  "similarity": 0.234,
+  "synthetic_watermark": false,
+  "reasons": [
+   "the voice does not match the reference clips (similarity 0.23)"
+  ]
+ }
+}

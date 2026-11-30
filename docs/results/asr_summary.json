@@ -1,0 +1,76 @@
+{
+ "n_clips": 249,
+ "n_speakers": 21,
+ "timing": {
+  "small.en": {
+   "device": "cpu",
+   "sec_per_clip": 1.7596443301206082
+  },
+  "large-v3-turbo": {
+   "device": "cuda",
+   "sec_per_clip": 0.4080106056221465
+  }
+ },
+ "wer": {
+  "small.en": {
+   "all": 0.01218769043266301,
+   "American": 0.009162303664921465,
+   "Australian": 0.0,
+   "British": 0.0,
+   "Canadian": 0.013245033112582781,
+   "English": 0.03932584269662921,
+   "Indian": 0.013108614232209739,
+   "Irish": 0.0166358595194085,
+   "Scottish": 0.012437810945273632,
+   "SouthAfrican": 0.016853932584269662,
+   "clips_with_errors": 0.12449799196787148
+  },
+  "large-v3-turbo": {
+   "all": 0.011882998171846435,
+   "American": 0.007853403141361256,
+   "Australian": 0.0028089887640449437,
+   "British": 0.0056179775280898875,
+   "Canadian": 0.019867549668874173,
+   "English": 0.033707865168539325,
+   "Indian": 0.013108614232209739,
+   "Irish": 0.018484288354898338,
+   "Scottish": 0.007462686567164179,
+   "SouthAfrican": 0.011235955056179775,
+   "clips_with_errors": 0.11244979919678715
+  }
+ },
+ "content_wer": {
+  "small.en": {
+   "all": 0.008531383302864107,
+   "American": 0.006544502617801047,
+   "Australian": 0.0,
+   "British": 0.0,
+   "Canadian": 0.0,
+   "English": 0.033707865168539325,
+   "Indian": 0.013108614232209739,
+   "Irish": 0.012939001848428836,
+   "Scottish": 0.007462686567164179,
+   "SouthAfrican": 0.0,
+   "clips_with_errors": 0.09236947791164658
+  },
+  "large-v3-turbo": {
+   "all": 0.007617306520414382,
+   "American": 0.005235602094240838,
+   "Australian": 0.0,
+   "British": 0.0,
+   "Canadian": 0.006622516556291391,
+   "English": 0.028089887640449437,
+   "Indian": 0.009363295880149813,
+   "Irish": 0.014787430683918669,
+   "Scottish": 0.0024875621890547263,
+   "SouthAfrican": 0.0056179775280898875,
+   "clips_with_errors": 0.06827309236947791
+  }
+ },
+ "content_disagreement": {
+  "only small.en wrong": 9,
+  "only large-v3-turbo wrong": 3,
+  "both differ from the script, identically": 11,
+  "both differ from the script, differently": 3
+ }
+}

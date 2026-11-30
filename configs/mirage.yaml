@@ -1,0 +1,56 @@
+# Mirage configuration (all keys optional; values shown are the defaults).
+# Use with:  python -m mirage --config configs/mirage.yaml serve
+#       or:  set MIRAGE_CONFIG=configs/mirage.yaml
+
+device: auto            # auto | cuda:0 | cpu
+dtype: auto             # auto (fp16 on CUDA >= sm70) | float32 | float16 | bfloat16
+f5_model: F5TTS_v1_Base # pretrained F5-TTS DiT (weights: CC-BY-NC-4.0)
+f5_ckpt: null           # path to a local .safetensors/.pt checkpoint instead of the HF download
+
+frontend:               # Stage 2 - reference qualification
+  max_anchors: 5
+  max_anchor_sec: 10.0  # longer recordings are split at pauses into several anchors
+  min_speech_sec: 1.5
+  denoise_below_snr_db: 20.0   # clean clips are never denoised
+  reject_below_snr_db: 3.0
+  min_consistency: 0.30        # ECAPA cosine to the other clips; lower = different speaker -> rejected
+  asr_model: large-v3-turbo    # transcribes the reference clips: F5-TTS needs the prompt text to match the audio exactly
+  asr_device: auto             # auto (GPU if available) | cpu | cuda
+
+subspace:               # Stage 3 - speaker subspace
+  rank: auto            # auto (Gavish-Donoho optimal hard threshold) | "energy:0.9" | "16"
+  rank_min: 4
+  rank_max: 32
+  window_sec: 1.0       # local long-term-average-spectrum window
+  radius_quantile: 0.95 # plausibility radius from the reference windows
+
+msfs:                   # Stage 5 - sampler (presets fast/balanced/quality override some of these)
+  nfe_steps: 32         # 64 steps doubled the time with no gain (docs/EVALUATION.md, sampler settings)
+  cfg_strength: 2.0     # 1.5 lowered ECAPA and 3 lowered WavLM similarity to held-out speech; 2 harms neither
+  sway_coef: -1.0
+  anchor_schedule: full # full (exact barycentre, K x cost) | cyclic | stochastic (1 x cost)
+  weighting: quality    # quality | uniform
+  steer_mode: window    # window | frame_ellipsoid | frame_orthogonal (poster) | none
+  steer_strength: 0.5   # lambda during the trajectory
+  steer_final: 1.0      # lambda at the last ODE step
+  speed: 1.0
+  opening_pause_sec: 0.0 # extra time per chunk for the model's opening pause; 0.5 = truer pace, lower WavLM SIM
+
+gate:                   # Stage 7 - verification gate (presets override candidates / max_retries)
+  enabled: true
+  max_retries: 2
+  candidates: 1                # best-of-N: takes generated per chunk; the gate keeps the one closest to the voice
+  take_budget: null            # caps best-of-N under the full schedule: at most budget // anchors takes (null = no cap)
+  select_wer_tolerance: 0.05   # takes within this WER of the most intelligible one compete on speaker similarity
+  wer_max: 0.20
+  sim_min: 0.40
+  f0_tolerance_st: 3.0
+  asr_model: small.en          # fast round-trip transcription of every take
+  asr_device: cpu
+
+safety:
+  watermark: true
+  watermark_backend: auto      # auto (AudioSeal, else keyed spread-spectrum) | audioseal | spread
+  require_consent: true
+  cartridge_ttl_hours: 24
+  persist_cartridges: false    # true = keep signed+encrypted cartridges under MIRAGE_HOME

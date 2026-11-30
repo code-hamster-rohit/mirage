@@ -1,0 +1,13 @@
+{
+ "onboard_sec": 10.6,
+ "default_preset": "quality",
+ "takes_per_chunk_shown": "1",
+ "synth_sec": 26.0,
+ "result_tiles": "Duration | 12.4 s | 1 chunk | Real-time factor | 1.99 | 24.6 s compute \u00b7 96 passes | Speaker similarity | 0.871 | ECAPA cosine to your voice | Word error rate | 0.0% | Whisper round-trip check | Peak GPU memory | 1044 MB | 3 anchors \u00b7 quality",
+ "takes_kept": [
+  "1"
+ ],
+ "verify_badge": "\u2713 Mirage watermark detected",
+ "deleted": true,
+ "console_errors": []
+}

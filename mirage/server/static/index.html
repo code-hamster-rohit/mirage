@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mirage · consent-first voice cloning</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Cpath d='M6 20c3-6 5-6 7 0s4 6 7 0 5-6 6-2' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M6 20c3-6 5-6 7 0s4 6 7 0 5-6 6-2"/></svg>
+    <div>
+      <div class="brand-name">Mirage</div>
+      <div class="brand-tag">Few-shot voice cloning with consent built in</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="status" class="pill pill-muted" role="status">Connecting…</span>
+    <button id="theme" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+  </div>
+</header>
+
+<div class="ribbon" role="note">
+  <strong>Synthetic speech.</strong> Only clone a voice you own or have explicit permission to use. Every output is
+  watermarked and labelled as AI-generated. Deceptive or harmful use is prohibited.
+</div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" class="tab active" data-tab="create" aria-selected="true"><span class="step">1</span>Create voice</button>
+  <button role="tab" class="tab" data-tab="speak" aria-selected="false"><span class="step">2</span>Speak</button>
+  <button role="tab" class="tab" data-tab="verify" aria-selected="false"><span class="step">3</span>Verify audio</button>
+  <button role="tab" class="tab" data-tab="voices" aria-selected="false">My voices</button>
+  <button role="tab" class="tab" data-tab="about" aria-selected="false">How it works</button>
+</nav>
+
+<main>
+<!-- ============================== CREATE ============================== -->
+<section id="tab-create" class="panel active" role="tabpanel">
+  <div class="grid-2">
+    <div class="card">
+      <h2>Consent</h2>
+      <blockquote id="consent-text" class="consent">Loading consent statement…</blockquote>
+      <label class="check"><input type="checkbox" id="consent-check"> <span>I have read and agree to this statement.</span></label>
+      <fieldset class="radio-row">
+        <legend>Whose voice is this?</legend>
+        <label><input type="radio" name="rel" value="self" checked> My own voice</label>
+        <label><input type="radio" name="rel" value="authorized"> Someone who gave me permission</label>
+      </fieldset>
+      <label class="field">Speaker's name
+        <input id="voice-label" type="text" maxlength="64" placeholder="e.g. Rohit Kumar">
+      </label>
+      <div class="spoken-consent">
+        <div class="row-between"><strong class="small">Verify consent by voice</strong>
+          <span class="badge badge-good" id="spoken-flag">recommended</span></div>
+        <p class="small muted">The <em>speaker</em> reads this sentence aloud. Mirage checks the words and that the voice
+          matches the reference clips, then records the result in the signed consent record.</p>
+        <div id="spoken-text" class="read-prompt"></div>
+        <div class="rec-controls">
+          <button id="consent-rec" class="btn btn-rec"><span class="dot"></span><span id="consent-rec-label">Record consent</span></button>
+          <span id="consent-time" class="mono muted">0.0 s</span>
+          <div class="meter" aria-hidden="true"><div id="consent-level"></div></div>
+          <span id="consent-status" class="small muted">Not recorded</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Reference clips <span class="muted small" id="clip-count">0 / 5 recommended</span></h2>
+      <p class="muted small">For the most faithful clone, add 3–5 clips of 6–10 seconds each, recorded in a quiet room: read
+        a whole passage per recording in your natural voice. Varied styles (calm, lively, questions) help Mirage capture your
+        range. Longer recordings are split automatically.</p>
+      <div id="dropzone" class="dropzone" tabindex="0">
+        <div><strong>Drop audio files here</strong> or <button class="link" id="browse">browse</button></div>
+        <div class="muted small">WAV, MP3, FLAC, OGG, M4A, WebM</div>
+        <input type="file" id="file-input" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a,.webm" multiple hidden>
+      </div>
+      <div class="recorder">
+        <div class="prompt-box">
+          <div class="muted small">Read aloud:</div>
+          <div id="read-prompt" class="read-prompt"></div>
+          <button class="link small" id="next-prompt">Another passage</button>
+        </div>
+        <div class="rec-controls">
+          <button id="rec-btn" class="btn btn-rec"><span class="dot"></span><span id="rec-label">Record</span></button>
+          <span id="rec-time" class="mono muted">0.0 s</span>
+          <div class="meter" aria-hidden="true"><div id="rec-level"></div></div>
+        </div>
+      </div>
+      <ul id="clip-list" class="clip-list"></ul>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button id="build-btn" class="btn btn-primary" disabled>Build voice cartridge</button>
+    <div id="build-progress" class="progress hidden"><div class="bar"><div></div></div><span class="stage"></span></div>
+  </div>
+  <div id="build-error" class="alert alert-error hidden" role="alert"></div>
+  <div id="cartridge-view"></div>
+</section>
+
+<!-- ============================== SPEAK ============================== -->
+<section id="tab-speak" class="panel" role="tabpanel">
+  <div class="card">
+    <div class="row-between">
+      <label class="field grow">Voice
+        <select id="voice-select"><option value="">No voices yet – create one first</option></select>
+      </label>
+      <label class="field">Preset
+        <div class="segmented" id="preset">
+          <button data-preset="fast" title="16 steps, one clip per step: quickest preview">Fast</button>
+          <button data-preset="balanced" title="32 steps, one clip per step (cyclic)">Balanced</button>
+          <button data-preset="quality" class="on" title="Most faithful voice: every clip conditions every step (slower with more clips)">Quality</button>
+        </div>
+      </label>
+    </div>
+    <label class="field">Text
+      <textarea id="text" rows="6" maxlength="5000" placeholder="Type what the voice should say…"></textarea>
+    </label>
+    <div class="row-between small muted"><span id="text-count">0 characters</span><span id="text-est"></span></div>
+    <div class="row-between wrap">
+      <label class="check"><input type="checkbox" id="gate" checked>
+        <span>Quality gate <span class="muted">— score every take for voice match, words and pitch; keep the best</span></span></label>
+      <details class="advanced">
+        <summary>Advanced</summary>
+        <div class="adv-grid">
+          <label>ODE steps <output id="o-nfe"></output><input type="range" id="a-nfe" min="8" max="64" step="1"></label>
+          <label>Guidance (CFG) <output id="o-cfg"></output><input type="range" id="a-cfg" min="0" max="4" step="0.1"></label>
+          <label>Speed <output id="o-speed"></output><input type="range" id="a-speed" min="0.6" max="1.6" step="0.05"></label>
+          <label>Steering strength λ <output id="o-steer"></output><input type="range" id="a-steer" min="0" max="1" step="0.05"></label>
+          <label>Final-step strength <output id="o-final"></output><input type="range" id="a-final" min="0" max="1" step="0.05"></label>
+          <label title="Generate this many takes of every sentence and keep the one closest to your voice (needs the quality gate). N takes take N times as long.">Takes per chunk (best of) <output id="o-takes"></output><input type="range" id="a-takes" min="1" max="5" step="1"></label>
+          <label>Steering mode<select id="a-mode">
+            <option value="window">Window ellipsoid (default)</option><option value="frame_ellipsoid">Frame ellipsoid</option>
+            <option value="frame_orthogonal">Frame orthogonal (poster)</option><option value="none">Off</option></select></label>
+          <label>Anchor schedule<select id="a-sched">
+            <option value="">Preset default</option><option value="full">Full barycentre (K× cost)</option>
+            <option value="cyclic">Cyclic (1× cost)</option><option value="stochastic">Stochastic (1× cost)</option></select></label>
+          <label>Seed<input type="number" id="a-seed" placeholder="random"></label>
+        </div>
+        <button class="link small" id="adv-reset">Reset to defaults</button>
+      </details>
+    </div>
+    <div class="action-row">
+      <button id="speak-btn" class="btn btn-primary" disabled>Generate speech</button>
+      <div id="speak-progress" class="progress hidden"><div class="bar"><div></div></div><span class="stage"></span></div>
+    </div>
+    <div id="speak-error" class="alert alert-error hidden" role="alert"></div>
+  </div>
+  <div id="speak-result"></div>
+</section>
+
+<!-- ============================== VERIFY ============================== -->
+<section id="tab-verify" class="panel" role="tabpanel">
+  <div class="card">
+    <h2>Check an audio file for a Mirage watermark</h2>
+    <p class="muted small">Detection runs locally. Mirage watermarks survive common edits such as re-encoding, resampling and trimming.</p>
+    <div id="verify-drop" class="dropzone" tabindex="0">
+      <div><strong>Drop an audio file</strong> or <button class="link" id="verify-browse">browse</button></div>
+      <input type="file" id="verify-input" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a,.webm" hidden>
+    </div>
+    <div id="verify-progress" class="progress hidden"><div class="bar"><div></div></div><span class="stage"></span></div>
+    <div id="verify-error" class="alert alert-error hidden" role="alert"></div>
+  </div>
+  <div id="verify-result"></div>
+</section>
+
+<!-- ============================== VOICES ============================== -->
+<section id="tab-voices" class="panel" role="tabpanel">
+  <div class="card">
+    <div class="row-between">
+      <h2>My voice cartridges</h2>
+      <div>
+        <button class="btn" id="import-btn">Import cartridge</button>
+        <input type="file" id="import-input" accept=".mirage" hidden>
+      </div>
+    </div>
+    <p class="muted small">Cartridges hold compressed spectral prompts derived from your clips. They can reproduce the voice,
+      so treat them like personal data: they expire automatically and deletion is immediate and irreversible.</p>
+    <div id="voices-table"></div>
+  </div>
+</section>
+
+<!-- ============================== ABOUT ============================== -->
+<section id="tab-about" class="panel" role="tabpanel">
+  <div class="card prose">
+    <h2>How Mirage works</h2>
+    <ol class="pipeline">
+      <li><b>Consented audio</b><span>1–5 clips with an attested, hashed consent record</span></li>
+      <li><b>Audio front-end</b><span>Silero VAD, SNR-gated denoising, pause compression, Whisper transcripts</span></li>
+      <li><b>Speaker subspace</b><span>Truncated SVD → centroid μ<sub>id</sub>, basis U<sub>r</sub> (Gavish–Donoho rank), PPCA spreads, pitch range</span></li>
+      <li><b>Text front-end</b><span>Numbers, currency, dates, acronyms and URLs expanded; sentence-aware chunking</span></li>
+      <li><b>MSFS + flow matching</b><span>F5-TTS velocities blended across clips; minimal subspace correction on the ODE endpoint</span></li>
+      <li><b>Neural vocoder</b><span>Vocos, 24 kHz</span></li>
+      <li><b>Safety gate</b><span>WER, speaker similarity and pitch checks with retries; AudioSeal watermark; disclosure metadata</span></li>
+    </ol>
+    <h3>The core idea</h3>
+    <p>Every reference clip is an <em>anchor</em>. At each step of the flow-matching ODE, Mirage asks the frozen F5-TTS model for
+      the velocity it would take given each anchor and averages them with quality weights. For the rectified-flow path this
+      equals sampling the per-step <em>product of experts</em> of the clip-conditioned distributions: features all clips agree on
+      (identity) are kept, while clip-specific accidents (a noisy room, one excited sentence) average out.</p>
+    <p>Your clips also define a speaker model: the long-term average spectrum μ<sub>id</sub> and a rank-r basis U<sub>r</sub> of how
+      your spectrum moves. During generation Mirage checks the endpoint estimate x̂<sub>1</sub> = x<sub>t</sub> + (1−t)v̄ one second
+      at a time. If a window drifts outside your natural range, it applies the smallest correction that returns it to the
+      boundary of the plausibility ellipsoid. Inside the range, nothing is changed, so expressiveness is preserved.</p>
+    <h3>Privacy</h3>
+    <p>Raw uploads are processed in memory and discarded. The cartridge keeps only log-mel prompts, transcripts and the
+      subspace, signed with this installation's key, encrypted when stored, and set to expire. Spectral prompts can still
+      be turned back into speech, so Mirage treats cartridges as personal data.</p>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <span>Mirage <span id="version"></span> · F5-TTS v1 (CC-BY-NC weights) · Vocos · ECAPA-TDNN · Whisper · AudioSeal</span>
+  <span>Research prototype — Department of Applied Mathematics and Scientific Computing, IIT Roorkee</span>
+</footer>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<div id="chart-tip" class="chart-tip hidden"></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

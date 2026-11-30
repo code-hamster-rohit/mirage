@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+outputs/
+runs/
+data/
+*.mirage
+*.wav
+!mirage/assets/*.wav
+!samples/*.wav
+.mirage/
